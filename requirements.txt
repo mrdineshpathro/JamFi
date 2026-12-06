@@ -1,1 +1,10 @@
-configparser
+# Core runtime dependencies (configparser removed: it is part of the Python 3 stdlib)
+typer>=0.12
+rich>=13.7
+scapy>=2.5
+tomli>=2.0; python_version < "3.11"
+
+# Optional extras:
+#   Web dashboard : pip install fastapi "uvicorn[standard]>=0.29"
+#   Fullscreen TUI: pip install "textual>=0.80"
+#   Development   : pip install pytest httpx ruff mypy

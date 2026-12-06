@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JamFi 2.0 — Wi-Fi Recon & Resilience</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div id="auth-overlay" class="overlay hidden">
+    <form id="auth-form" class="auth-card">
+      <div class="brand-mark">⚡</div>
+      <h1>JamFi Dashboard</h1>
+      <p class="muted">This console is protected by a per-launch bearer token. Paste the token printed in your terminal (<code>jamfi web</code>).</p>
+      <input type="password" id="token-input" placeholder="Bearer token" autocomplete="off" required>
+      <div id="auth-error" class="error-text"></div>
+      <button type="submit" class="btn primary full">Unlock Console</button>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⚡</span>
+      <div>
+        <div class="brand-title">JamFi <span id="version" class="muted">2.0</span></div>
+        <div class="brand-sub">Wi-Fi Recon &amp; 802.11w Resilience Suite</div>
+      </div>
+      <span id="mode-pill" class="pill sim">SIMULATION</span>
+    </div>
+    <div class="top-actions">
+      <span id="ws-dot" class="ws-dot off" title="WebSocket status"></span>
+      <span id="ws-label" class="muted small">Connecting…</span>
+      <label id="ambient-wrap" class="toggle-label hidden" title="Continuously evolve simulated RF telemetry">
+        <input type="checkbox" id="ambient-toggle"> Live RF feed
+      </label>
+      <div class="scan-controls">
+        <select id="scan-iface" title="Scan interface"></select>
+        <select id="scan-band" title="Frequency band">
+          <option value="all">All bands</option>
+          <option value="2.4">2.4 GHz</option>
+          <option value="5">5 GHz</option>
+          <option value="6">6 GHz</option>
+        </select>
+        <input type="number" id="scan-duration" value="5" min="1" max="120" title="Scan seconds">
+        <button id="btn-scan" class="btn primary">Scan</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner-msg" class="banner-msg hidden"></div>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-val" id="kpi-aps">0</div><div class="kpi-lbl">Access Points</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-clients">0</div><div class="kpi-lbl" id="kpi-clients-sub">Stations Seen</div></div>
+      <div class="kpi"><div class="kpi-val accent" id="kpi-scope">0</div><div class="kpi-lbl">Allowlisted Targets</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-pkts">0</div><div class="kpi-lbl">Test Frames Sent</div></div>
+      <div class="kpi"><div class="kpi-val gold" id="kpi-hs">0</div><div class="kpi-lbl">4-Way Handshakes</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-verdicts">—</div><div class="kpi-lbl">Protected / Vuln</div></div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card ap-card">
+        <div class="card-head wrap">
+          <h2>Discovered Networks <span id="ap-shown" class="count-chip">0</span></h2>
+          <div class="filters">
+            <input type="search" id="filter-q" placeholder="Search ESSID, BSSID, vendor…">
+            <div class="seg" id="band-seg">
+              <button data-band="all" class="active">All</button>
+              <button data-band="2.4">2.4G</button>
+              <button data-band="5">5G</button>
+              <button data-band="6">6G</button>
+            </div>
+            <select id="filter-sec">
+              <option value="all">All security</option>
+              <option value="open">Open / OWE</option>
+              <option value="legacy">WEP / WPA / TKIP</option>
+              <option value="wpa2">WPA2</option>
+              <option value="wpa3">WPA3 / Transition</option>
+              <option value="pmf-missing">PMF not required</option>
+              <option value="scope">In allowlist</option>
+            </select>
+            <select id="sort-by">
+              <option value="power">Sort: Signal</option>
+              <option value="clients">Sort: Clients</option>
+              <option value="channel">Sort: Channel</option>
+              <option value="essid">Sort: ESSID</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="ap-table">
+            <thead>
+              <tr>
+                <th title="Add to authorized test scope">Scope</th>
+                <th>Network</th>
+                <th>Vendor</th>
+                <th>Band/Ch</th>
+                <th>Signal</th>
+                <th>Cli</th>
+                <th>Security</th>
+                <th>802.11w PMF</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="ap-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <div class="card-head"><h2>Authorized Test Scope</h2><span id="audit-status" class="pill idle">IDLE</span></div>
+          <p class="hint">Only explicitly selected networks can be tested. Unauthenticated deauth on PMF-required networks verifies that protection holds.</p>
+          <div id="scope-chips" class="chips"><span class="muted small">No targets selected — tick Scope on your own APs.</span></div>
+          <form id="essid-form" class="inline-form">
+            <input type="text" id="allow-essid-input" placeholder="Or ESSID glob, e.g. HomeLab-*">
+            <button type="submit" class="btn ghost">+ ESSID</button>
+          </form>
+          <div class="form-grid">
+            <label>Backend
+              <select id="audit-backend">
+                <option value="mock">mock (simulated)</option>
+                <option value="aireplay">aireplay-ng</option>
+                <option value="scapy">scapy (radiotap)</option>
+              </select>
+            </label>
+            <label>Frame
+              <select id="audit-frame">
+                <option value="deauth">Deauth</option>
+                <option value="disassoc">Disassoc</option>
+              </select>
+            </label>
+            <label>Duration (s)
+              <input type="number" id="audit-duration" value="30" min="1" max="3600">
+            </label>
+            <label>Max pkts / target
+              <input type="number" id="audit-maxpkts" value="1000" min="10" max="100000">
+            </label>
+            <label>Target client (opt.)
+              <input type="text" id="audit-client" placeholder="AA:BB:CC:DD:EE:FF">
+            </label>
+            <label>Adapters
+              <select id="audit-adapters" multiple size="2" title="Ctrl/Cmd-click for multi-adapter band splitting"></select>
+            </label>
+          </div>
+          <div id="pmf-notice" class="notice hidden"></div>
+          <div class="budget-bar hidden" id="budget-wrap"><div id="budget-fill"></div></div>
+          <div class="muted small" id="budget-label"></div>
+          <label class="auth-check">
+            <input type="checkbox" id="auth-check">
+            <span>I own or have explicit written authorization to test these networks.</span>
+          </label>
+          <input type="text" id="auth-text" class="confirm-input" placeholder="Type AUTHORIZE to arm" autocomplete="off" spellcheck="false">
+          <div class="btn-row">
+            <button id="btn-start" class="btn danger" disabled>Start Resilience Test</button>
+            <button id="btn-stop" class="btn ghost" disabled>Stop</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>Radio Telemetry</h2></div>
+          <div id="adapters-box" class="adapters"><span class="muted small">Idle — start a scan or audit.</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>Channel Congestion</h2><span class="muted small">APs / clients</span></div>
+          <div id="congestion-chart" class="chart"></div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>Live Event Stream <span id="event-count" class="count-chip">0</span></h2>
+          <div>
+            <button id="btn-clients-view" class="btn tiny ghost">All Stations</button>
+            <button id="btn-clear-events" class="btn tiny ghost">Clear view</button>
+          </div>
+        </div>
+        <div id="event-log" class="event-log"><div class="muted small pad">Events will appear here during scans and resilience tests.</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Reports &amp; Sessions</h2></div>
+        <p class="hint">Export the latest (or currently running) session with security findings and remediations.</p>
+        <div class="btn-row wrap">
+          <button class="btn primary" data-report="html">Open HTML Report</button>
+          <button class="btn ghost" data-report="markdown">Markdown</button>
+          <button class="btn ghost" data-report="json">JSON</button>
+          <button class="btn ghost" data-report="csv">CSV</button>
+        </div>
+        <div id="sessions-list" class="sessions-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="drawer-overlay" class="overlay hidden">
+    <div class="drawer-card">
+      <div class="card-head">
+        <h2 id="drawer-title">Stations</h2>
+        <button id="drawer-close" class="btn tiny ghost">✕ Close</button>
+      </div>
+      <div id="drawer-body" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <footer class="footer muted small">
+    JamFi 2.0 · Authorized wireless security auditing only · Active tests are allowlist-scoped and time/packet bounded.
+  </footer>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

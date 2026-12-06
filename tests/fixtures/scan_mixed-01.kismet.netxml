@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE detection-run SYSTEM "http://kismetwireless.net/kismet-3.1.0.dtd">
+<detection-run kismet-version="airodump-ng" start-time="Sun Dec  6 10:00:00 2026">
+  <wireless-network number="1" type="infrastructure" first-time="Sun Dec  6 10:00:00 2026" last-time="Sun Dec  6 10:00:15 2026">
+    <SSID first-time="Sun Dec  6 10:00:00 2026" last-time="Sun Dec  6 10:00:15 2026">
+      <type>Beacon</type>
+      <max-rate>130.000000</max-rate>
+      <packets>1990</packets>
+      <beaconrate>10</beaconrate>
+      <encryption>WPA2+PSK</encryption>
+      <encryption>AES-CCM</encryption>
+      <encryption>MFP-capable</encryption>
+      <essid cloaked="false">HomeLab-2G</essid>
+    </SSID>
+    <BSSID>70:A7:41:12:34:56</BSSID>
+    <manuf>Ubiquiti Inc</manuf>
+    <channel>6</channel>
+    <freqmhz>2437 1990</freqmhz>
+  </wireless-network>
+  <wireless-network number="2" type="infrastructure" first-time="Sun Dec  6 10:00:00 2026" last-time="Sun Dec  6 10:00:15 2026">
+    <SSID>
+      <type>Beacon</type>
+      <encryption>WPA3+SAE</encryption>
+      <encryption>AES-CCM</encryption>
+      <encryption>MFP-required</encryption>
+      <essid cloaked="false">HomeLab-5G</essid>
+    </SSID>
+    <BSSID>70:A7:41:12:34:57</BSSID>
+    <manuf>Ubiquiti Inc</manuf>
+    <channel>36</channel>
+    <freqmhz>5180 1060</freqmhz>
+  </wireless-network>
+  <wireless-network number="3" type="infrastructure" first-time="Sun Dec  6 10:00:00 2026" last-time="Sun Dec  6 10:00:15 2026">
+    <SSID>
+      <type>Beacon</type>
+      <encryption>WPA2+PSK</encryption>
+      <encryption>WPA3+SAE</encryption>
+      <encryption>WPS</encryption>
+      <encryption>AES-CCM</encryption>
+      <essid cloaked="false">Office, Floor 2</essid>
+    </SSID>
+    <BSSID>5C:62:8B:AA:BB:CC</BSSID>
+    <manuf>TP-Link</manuf>
+    <channel>11</channel>
+    <freqmhz>2462 3232</freqmhz>
+  </wireless-network>
+  <wireless-network number="9" type="infrastructure" first-time="Sun Dec  6 10:00:00 2026" last-time="Sun Dec  6 10:00:15 2026">
+    <SSID>
+      <type>Beacon</type>
+      <encryption>WPA3+SAE</encryption>
+      <encryption>GCMP</encryption>
+      <encryption>MFP-required</encryption>
+      <essid cloaked="false">HomeLab-6E</essid>
+    </SSID>
+    <BSSID>9C:99:A0:66:77:88</BSSID>
+    <manuf>Xiaomi</manuf>
+    <channel>37</channel>
+    <freqmhz>6135 184</freqmhz>
+  </wireless-network>
+</detection-run>

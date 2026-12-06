@@ -1,0 +1,54 @@
+# JamFi 2.0 configuration — authorized auditing only
+# session_dir = "sessions"
+# report_dir = "reports"
+# oui_file = "/usr/share/wireshark/manuf"   # optional full IEEE OUI / manuf database
+
+[scan]
+duration = 15          # seconds
+band = "all"           # all | 2.4 | 5 | 6
+sort_by = "power"      # power | clients | channel | essid
+
+[audit]
+backend = "aireplay"   # aireplay | scapy | mock
+frame_type = "deauth"  # deauth | disassoc
+reason_code = 7
+burst_packets = 32
+burst_interval_ms = 100
+dwell_ms = 350         # channel dwell time per scheduler cycle
+max_duration = 60      # hard session ceiling in seconds (never infinite)
+max_packets_per_target = 2000
+verify_reconnect = true
+handshake_capture = false
+retry_delay = 2.0
+
+[safety]
+allow_bssids = []      # e.g. ["70:A7:41:12:34:56"]
+allow_essids = []      # e.g. ["HomeLab-*"]
+deny_bssids = []       # hard block — never overridden
+deny_essids = []       # hard block — never overridden
+require_confirmation = true
+
+[ui]
+show_banner = true
+color = true
+refresh_hz = 2.0
+
+[web]
+host = "127.0.0.1"     # use 0.0.0.0 only behind a trusted proxy / container preview
+port = 8765
+token = ""             # empty = auto-generate random token on startup
+
+[profiles.passive-recon]
+[profiles.passive-recon.scan]
+duration = 30
+
+[profiles.lab-resilience]
+[profiles.lab-resilience.audit]
+backend = "scapy"
+burst_packets = 16
+dwell_ms = 250
+max_duration = 30
+
+[profiles.dual-adapter]
+[profiles.dual-adapter.audit]
+dwell_ms = 500
