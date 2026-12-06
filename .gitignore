@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# JamFi runtime artifacts (logs, captures, scan dumps, session stores)
+*.log
+*.pcap
+*.pcapng
+*.cap
+*.ivs
+*.netxml
+*.kismet.csv
+*.kismet.netxml
+*.log.csv
+scan_results*
+wifi_jammer.log
+deauth_log.csv
+sessions/
+reports/
+jamfi_session*.jsonl
+jamfi_session*.sqlite*
+
+# Always track hardware-free test fixtures
+!tests/fixtures/**

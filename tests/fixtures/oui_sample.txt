@@ -1,0 +1,7 @@
+# Sample IEEE oui.txt format
+00-11-22   (hex)		Acme Networks Inc
+001122     (base 16)		Acme Networks Inc
+A8-BB-CC   (hex)		Contoso Wireless
+
+# Wireshark manuf format below (comment marker won't skip non-# lines)
+DE:AD:BE	ExampleIoT	Example IoT Devices Ltd
